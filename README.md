@@ -72,15 +72,17 @@ SITE_URL=https://你的正式域名 npm run build
 
 ## 官网管理后台
 
-正式站后台位于 `/admin/`，可维护商品、首页轮播 Banner、摄影作品、新闻和联系方式，并查看、标记询盘状态。内容写入 Cloudflare D1，图片写入 Workers KV；图片支持 PNG、JPG、WebP，单张最大 7 MB。自动发布配置见下方 Cloudflare 部署说明。
+正式站后台位于 `/admin/`，可维护商品、首页轮播 Banner、摄影作品、新闻和联系方式，并查看、标记询盘状态。内容写入 Cloudflare D1，图片写入 Workers KV；图片支持 PNG、JPG、WebP，单张最大 7 MB。新询盘先保存到 D1，再异步邮件通知 `sale1@runledo.com`。自动发布配置见下方 Cloudflare 部署说明。
 
 本地 Cloudflare Worker 预览使用 `npm run dev`，包含本地模拟的 D1、KV 和 Worker API。旧的文件式 Node 管理服务 `npm run serve` 仅适用于本机维护；其本地修改不会同步到 Cloudflare D1。部署后请使用 Cloudflare 站点 `/admin/` 管理正式数据。
 
 ## Cloudflare 部署说明
 
-新站使用 Cloudflare Worker + Workers Static Assets，后台 API 和前台询盘由 Worker 处理，CMS 与询盘保存在 D1，上传图片保存在 Workers KV。旧域名和旧站不在此项目的 Cloudflare 配置中，部署本项目不会修改旧站。
+新站使用 Cloudflare Worker + Workers Static Assets，后台 API 和前台询盘由 Worker 处理，CMS 与询盘保存在 D1，上传图片保存在 Workers KV。新询盘存入 D1 后通过 Cloudflare Email Service 发到 `sale1@runledo.com`；发件地址为 `leads@sushiingredients.com`。旧域名和旧站不在此项目的 Cloudflare 配置中，部署本项目不会修改旧站。
 
 图片存储使用 Workers Free 计划的 KV 免费额度：账号总计 1 GB，每天最多 1,000 次写入和 100,000 次读取，单个文件最大 25 MiB。后台限制每张图片 7 MB。KV 跨地区同步不是即时的；新上传的图片在传播完成前，个别地区可能短暂返回未找到。超出免费计划额度时 KV 操作会失败，不会自动切换到付费计划。额度说明见 [Workers KV limits](https://developers.cloudflare.com/kv/platform/limits/) 和 [Workers KV pricing](https://developers.cloudflare.com/kv/platform/pricing/)。
+
+邮件通知仅发送到已验证的 Cloudflare Email Service 目的地址。发件域需要先在 Cloudflare Email Sending 中启用并通过 DNS 验证；`sushiingredients.com` Zone 尚未激活时，邮件发送无法生效。询盘会先写入 D1，即使邮件发送失败，后台记录仍保留。
 
 为了让 Google 持续抓取带完整内容的多语言、产品和新闻静态页面，后台保存时会先写入 D1，再调用 Workers Builds Deploy Hook 重建并发布静态页面。Cloudflare 必须连接一个 Git 仓库才能创建 Deploy Hook；没有连接仓库或未设置 Hook 时，内容仍会保存，但公开页面不会自动同步，后台会提示这一状态。
 

@@ -463,7 +463,52 @@ function safeInquiry(payload) {
   };
 }
 
-async function handleInquiry(request, env) {
+async function sendInquiryNotification(env, inquiry) {
+  const labels = [
+    ['姓名', inquiry.name],
+    ['公司', inquiry.company],
+    ['联系方式', inquiry.contact],
+    ['产品', inquiry.product],
+    ['数量', inquiry.quantity],
+    ['目标市场', inquiry.market],
+    ['联系渠道', inquiry.channel],
+    ['提交时间', inquiry.createdAt],
+    ['页面', inquiry.page]
+  ].filter(([, value]) => value);
+  const subjectProduct = inquiry.product.replace(/[\r\n\t]+/g, ' ').slice(0, 100);
+  const subject = `网站新询盘：${subjectProduct}`;
+  const text = [
+    '网站收到一条新询盘：',
+    ...labels.map(([label, value]) => `${label}：${value}`),
+    `留言：${inquiry.message || '（未填写）'}`,
+    `询盘编号：${inquiry.id}`
+  ].join('\n');
+  const rows = labels.map(([label, value]) => `<tr><th align="left" style="padding:6px 12px 6px 0">${escapeHtml(label)}</th><td style="padding:6px 0">${escapeHtml(value)}</td></tr>`).join('');
+  const messageHtml = escapeHtml(inquiry.message || '（未填写）').replace(/\r?\n/g, '<br>');
+  const html = `<div style="font-family:Arial,sans-serif;color:#202124"><h2>网站收到一条新询盘</h2><table>${rows}</table><h3>留言</h3><p>${messageHtml}</p><p style="color:#666">询盘编号：${escapeHtml(inquiry.id)}</p></div>`;
+  const replyTo = /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(inquiry.contact)
+    ? inquiry.contact : undefined;
+
+  try {
+    const result = await env.EMAIL.send({
+      to: 'sale1@runledo.com',
+      from: { email: 'leads@sushiingredients.com', name: '润乐多食品网站' },
+      ...(replyTo ? { replyTo } : {}),
+      subject,
+      text,
+      html
+    });
+    console.log(JSON.stringify({ event: 'inquiry_notification_sent', inquiryId: inquiry.id, messageId: result.messageId }));
+  } catch (error) {
+    console.error(JSON.stringify({
+      event: 'inquiry_notification_failed',
+      inquiryId: inquiry.id,
+      code: error?.code || 'unknown'
+    }));
+  }
+}
+
+async function handleInquiry(request, env, ctx) {
   if (!sameOrigin(request)) throw new HttpError(403, '请求来源无效。');
   const key = await requestRateKey(request, 'inquiry');
   if (!await takeRateLimit(env, key, 5, 15 * 60 * 1000)) throw new HttpError(429, '提交次数过多，请稍后再试。');
@@ -490,10 +535,11 @@ async function handleInquiry(request, env) {
     .bind(inquiry.id, inquiry.createdAt, inquiry.status, JSON.stringify(inquiry)).run();
   await env.CMS_DB.prepare(`DELETE FROM inquiries WHERE id NOT IN
     (SELECT id FROM inquiries ORDER BY created_at DESC LIMIT 3000)`).run();
+  ctx.waitUntil(sendInquiryNotification(env, inquiry));
   return json(201, { ok: true, id: inquiry.id });
 }
 
-async function handleAdminApi(request, env, url) {
+async function handleAdminApi(request, env, url, ctx) {
   const pathname = url.pathname;
   if (pathname === '/api/internal/build-cms' && request.method === 'GET') {
     const supplied = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') || '';
@@ -532,7 +578,7 @@ async function handleAdminApi(request, env, url) {
     return json(200, { ok: true }, { 'Set-Cookie': cookieHeader('', request, 0) });
   }
 
-  if (pathname === '/api/inquiries' && request.method === 'POST') return handleInquiry(request, env);
+  if (pathname === '/api/inquiries' && request.method === 'POST') return handleInquiry(request, env, ctx);
 
   await requireSession(request, env);
 
@@ -653,11 +699,11 @@ async function handleAdminApi(request, env, url) {
   throw new HttpError(404, '没有找到对应的后台接口。');
 }
 
-async function handleApi(request, env, url) {
+async function handleApi(request, env, url, ctx) {
   try {
     if (url.pathname.startsWith('/api/admin/') || url.pathname === '/api/inquiries' || url.pathname === '/api/internal/build-cms') {
       await ensureSchema(env.CMS_DB);
-      return await handleAdminApi(request, env, url);
+      return await handleAdminApi(request, env, url, ctx);
     }
     return json(404, { error: '没有找到对应的后台接口。' });
   } catch (error) {
@@ -667,13 +713,13 @@ async function handleApi(request, env, url) {
   }
 }
 
-async function serve(request, env) {
+async function serve(request, env, ctx) {
   const url = new URL(request.url);
   if (url.hostname.toLowerCase() === 'www.sushiingredients.com') {
     url.hostname = 'sushiingredients.com';
     return Response.redirect(url, 301);
   }
-  if (url.pathname.startsWith('/api/')) return handleApi(request, env, url);
+  if (url.pathname.startsWith('/api/')) return handleApi(request, env, url, ctx);
   if (url.pathname.startsWith('/assets/uploads/')) {
     try { return await serveUpload(request, env, url.pathname); }
     catch (error) {
