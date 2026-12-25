@@ -1,0 +1,4 @@
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=replace-with-a-long-random-password
+SESSION_SECRET=replace-with-a-random-secret
+CMS_EXPORT_SECRET=replace-with-a-different-random-secret

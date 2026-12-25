@@ -1,0 +1,26 @@
+{
+  "name": "runledo-foods-website",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:static": "node scripts/build-static.mjs",
+    "cloudflare:site": "node scripts/build-cloudflare.mjs",
+    "build:cloudflare": "node scripts/build-cloudflare.mjs --require-export && cf build",
+    "build:cloudflare:init": "node scripts/build-cloudflare.mjs && cf build",
+    "import:alibaba": "node scripts/import-products.mjs",
+    "export:products": "./.venv/bin/python -m alibaba_sync.data_export",
+    "serve": "node scripts/admin-server.mjs",
+    "serve:static": "node scripts/serve.mjs",
+    "deploy": "npm run build:cloudflare && cf deploy --prebuilt",
+    "deploy:init": "npm run build:cloudflare:init && cf deploy --prebuilt --secrets-file .prod.secrets",
+    "dev": "node scripts/build-cloudflare.mjs && vite dev"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "cf": "^1.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

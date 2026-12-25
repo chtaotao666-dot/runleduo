@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 760" role="img" aria-labelledby="title desc">
+  <title id="title">Runledo catalogue preview</title><desc id="desc">A temporary illustrated food package for the catalogue preview.</desc>
+  <rect width="840" height="760" rx="30" fill="#e9eadf"/>
+  <circle cx="686" cy="146" r="104" fill="#d9dfce"/>
+  <path d="M0 585c150-45 261-45 420 5s269 48 420-7v177H0z" fill="#d3d8c7"/>
+  <ellipse cx="425" cy="644" rx="238" ry="31" fill="#a9b19b" opacity=".35"/>
+  <path d="m267 160 303 0 36 438c3 34-19 57-53 57H282c-34 0-57-23-54-57z" fill="#f8f6eb" stroke="#30483a" stroke-width="5"/>
+  <path d="m267 160 303 0 10 76H260z" fill="#30483a"/>
+  <path d="M264 250h325l29 348c3 34-19 57-53 57H282c-34 0-57-23-54-57z" fill="#fffdf7"/>
+  <path d="M264 456h337l18 142c3 34-19 57-53 57H282c-34 0-57-23-54-57z" fill="#e7c96d"/>
+  <circle cx="434" cy="388" r="78" fill="#f4efe0" stroke="#30483a" stroke-width="3"/>
+  <path d="M376 385c15-20 27-25 39-17s17 18 30 17 21-21 36-15 14 20 27 21M374 401c17-18 30-21 42-12s15 17 28 15 18-18 33-14 18 17 31 15M382 418c13-14 24-16 34-9s16 14 27 12 18-14 29-11 18 13 29 10M399 435c11-9 19-10 27-5s16 10 25 7 16-8 23-5" fill="none" stroke="#c89b54" stroke-width="7" stroke-linecap="round"/>
+  <text x="419" y="300" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" letter-spacing="4" fill="#30483a">RUNLEDO FOODS</text>
+  <text x="419" y="523" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" letter-spacing="2" fill="#30483a">RICE NOODLES</text>
+  <text x="419" y="550" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" letter-spacing="3" fill="#30483a">PREVIEW</text>
+  <path d="M174 567c-49-47-60-91-29-127 38 31 49 73 29 127zM651 526c10-57 40-94 87-101 2 48-25 81-87 101z" fill="#6c8061"/>
+  <path d="M174 572c-8-47-4-83 0-124M650 531c32-37 55-65 85-93" fill="none" stroke="#48604a" stroke-width="5" stroke-linecap="round"/>
+</svg>

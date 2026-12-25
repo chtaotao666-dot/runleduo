@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#173a32">
+  <title>润乐多官网管理后台</title>
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="/admin/admin.js" defer></script>
+</head>
+<body>
+  <main class="admin-shell">
+    <section class="login-card" data-login-view hidden>
+      <a class="admin-brand" href="/" aria-label="返回官网"><span class="brand-mark">润</span><span><strong>RUNLEDO</strong><small>官网管理后台</small></span></a>
+      <h1>登录后台</h1>
+      <p class="muted">使用管理员账号维护商品、图片、新闻和询盘。</p>
+      <p class="notice notice-warning" data-setup-notice hidden>请先在 Cloudflare Worker Secrets 中设置 <code>ADMIN_PASSWORD</code> 和 <code>SESSION_SECRET</code>。本地预览请在项目根目录的 <code>.dev.vars</code> 中设置这两个值。</p>
+      <form data-login-form>
+        <label>管理员账号<input name="username" autocomplete="username" value="admin" required></label>
+        <label>管理员密码<input name="password" type="password" autocomplete="current-password" required></label>
+        <button class="button button-primary" type="submit">登录</button>
+      </form>
+      <p class="form-error" data-login-error role="alert"></p>
+    </section>
+
+    <section class="admin-app" data-app-view hidden>
+      <header class="admin-header">
+        <a class="admin-brand" href="/" aria-label="打开官网"><span class="brand-mark">润</span><span><strong>RUNLEDO</strong><small>官网管理后台</small></span></a>
+        <div class="header-actions"><a class="button button-light" href="/" target="_blank" rel="noopener">预览官网</a><button class="button button-quiet" type="button" data-logout>退出登录</button></div>
+      </header>
+      <div class="admin-layout">
+        <aside class="admin-sidebar">
+          <p class="sidebar-caption">内容管理</p>
+          <nav aria-label="后台功能">
+            <button class="nav-item is-active" type="button" data-tab="products">产品目录</button>
+            <button class="nav-item" type="button" data-tab="banners">首页 Banner</button>
+            <button class="nav-item" type="button" data-tab="photography">摄影作品</button>
+            <button class="nav-item" type="button" data-tab="news">新闻动态</button>
+            <button class="nav-item" type="button" data-tab="contact">联系方式</button>
+            <button class="nav-item" type="button" data-tab="inquiries">表单询盘 <span class="nav-count" data-inquiry-count>0</span></button>
+          </nav>
+          <p class="sidebar-note">内容保存在 Cloudflare。配置 Workers Builds 后，保存会触发官网页面重建。</p>
+        </aside>
+
+        <section class="admin-main">
+          <div class="global-status" data-global-status aria-live="polite"></div>
+
+          <section class="panel is-visible" data-panel="products">
+            <div class="panel-heading"><div><p class="eyebrow">CATALOGUE</p><h1>产品目录</h1><p>编辑现有商品，或添加官网自有产品。下架商品可随时恢复。</p></div><button class="button button-primary" type="button" data-product-new>＋ 新增产品</button></div>
+            <div class="product-workspace">
+              <aside class="product-browser">
+                <label class="search-field"><span class="visually-hidden">搜索产品</span><input type="search" placeholder="搜索产品名称或分类" data-product-search></label>
+                <div class="product-list" data-product-list></div>
+                <div class="list-pagination"><button type="button" class="button button-quiet" data-product-prev>上一页</button><span data-product-page>1 / 1</span><button type="button" class="button button-quiet" data-product-next>下一页</button></div>
+              </aside>
+              <form class="editor-card product-form" data-product-form>
+                <div class="editor-heading"><div><p class="eyebrow">PRODUCT EDITOR</p><h2 data-product-form-title>选择或新增产品</h2></div><span class="status-pill" data-product-status></span></div>
+                <input type="hidden" name="id">
+                <div class="field-grid">
+                  <label>英文产品名称<input name="nameEn" maxlength="180" required></label>
+                  <label>中文产品名称<input name="nameZh" maxlength="180"></label>
+                  <label>英文分类<input name="categoryEn" maxlength="100" required></label>
+                  <label>中文分类<input name="categoryZh" maxlength="100"></label>
+                  <label class="field-wide">英文简述<textarea name="shortEn" rows="2" maxlength="500"></textarea></label>
+                  <label class="field-wide">中文简述<textarea name="shortZh" rows="2" maxlength="500"></textarea></label>
+                  <label class="field-wide">英文产品描述<textarea name="descriptionEn" rows="4" maxlength="5000"></textarea></label>
+                  <label class="field-wide">中文产品描述<textarea name="descriptionZh" rows="4" maxlength="5000"></textarea></label>
+                  <label>主图路径<input name="image" placeholder="上传图片后自动填写" required></label>
+                  <label>主图上传<input type="file" accept="image/png,image/jpeg,image/webp" data-upload-one="products" data-fill="image"></label>
+                  <label class="field-wide">更多产品图片路径<textarea name="images" rows="3" placeholder="每行一个网站图片路径"></textarea><input type="file" accept="image/png,image/jpeg,image/webp" multiple data-upload-many="products" data-fill="images"></label>
+                  <label class="field-wide">详情图片路径<textarea name="detailImages" rows="3" placeholder="每行一个网站图片路径"></textarea><input type="file" accept="image/png,image/jpeg,image/webp" multiple data-upload-many="products" data-fill="detailImages"></label>
+                  <label>起订量<input name="minimumOrderQuantity" maxlength="80"></label>
+                  <label>计量单位<input name="unit" maxlength="60" placeholder="如 carton / bag"></label>
+                  <label>净重<input name="netWeight" maxlength="100"></label>
+                  <label>毛重<input name="grossWeight" maxlength="100"></label>
+                  <label>包装方式<input name="packaging" maxlength="500"></label>
+                  <label>保质期<input name="shelfLife" maxlength="500"></label>
+                  <label>储存条件<input name="storage" maxlength="500"></label>
+                  <label>产地<input name="origin" maxlength="500"></label>
+                  <label>成分<input name="ingredients" maxlength="500"></label>
+                  <label>认证信息<input name="certifications" maxlength="500"></label>
+                  <label class="field-wide">规格（每行一项，格式：名称[TAB]内容）<textarea name="specifications" rows="5" placeholder="Product Name&#9;Rice vermicelli&#10;Net weight&#9;400 g"></textarea></label>
+                  <label>英文 SEO 标题<input name="seoTitleEn" maxlength="70" placeholder="留空时自动生成"></label>
+                  <label>中文 SEO 标题<input name="seoTitleZh" maxlength="70" placeholder="留空时自动生成"></label>
+                  <label class="field-wide">英文 SEO 描述<textarea name="metaDescriptionEn" rows="2" maxlength="300" placeholder="留空时自动生成"></textarea></label>
+                  <label class="field-wide">中文 SEO 描述<textarea name="metaDescriptionZh" rows="2" maxlength="300" placeholder="留空时自动生成"></textarea></label>
+                  <label>关键词（英文逗号分隔）<input name="keywords" maxlength="1000"></label>
+                  <label>前台状态<select name="active"><option value="true">发布</option><option value="false">下架</option></select></label>
+                </div>
+                <div class="form-actions"><button class="button button-primary" type="submit">保存并更新官网</button><span class="muted" data-product-save-status></span></div>
+              </form>
+            </div>
+          </section>
+
+          <section class="panel" data-panel="banners">
+            <div class="panel-heading"><div><p class="eyebrow">HOMEPAGE</p><h1>首页 Banner</h1><p>管理首页轮播图片、英文与中文图片说明。图片支持 PNG、JPG、WebP，单张不超过 7 MB。</p></div><button class="button button-primary" type="button" data-banner-add>＋ 添加 Banner</button></div>
+            <div class="content-list" data-banner-list></div>
+            <div class="panel-actions"><button class="button button-primary" type="button" data-banner-save>保存 Banner</button></div>
+          </section>
+
+          <section class="panel" data-panel="photography">
+            <div class="panel-heading"><div><p class="eyebrow">PHOTOGRAPHY</p><h1>摄影作品</h1><p>照片保存后会显示在官网首页。可以上传产品、工厂、包装或餐饮应用图片。</p></div><button class="button button-primary" type="button" data-photo-add>＋ 添加照片</button></div>
+            <div class="content-list photo-list" data-photo-list></div>
+            <div class="panel-actions"><button class="button button-primary" type="button" data-photo-save>保存摄影作品</button></div>
+          </section>
+
+          <section class="panel" data-panel="news">
+            <div class="panel-heading"><div><p class="eyebrow">NEWSROOM</p><h1>新闻动态</h1><p>新闻提供中英文内容，其他语言页面会使用英文内容；草稿不会显示在官网。</p></div><button class="button button-primary" type="button" data-news-add>＋ 新建新闻</button></div>
+            <div class="news-workspace"><aside class="news-list" data-news-list></aside><form class="editor-card news-form" data-news-form><div class="editor-heading"><div><p class="eyebrow">ARTICLE EDITOR</p><h2 data-news-form-title>选择或新建新闻</h2></div></div><input type="hidden" name="id"><div class="field-grid">
+              <label>英文标题<input name="titleEn" maxlength="180" required></label><label>中文标题<input name="titleZh" maxlength="180"></label>
+              <label>英文摘要<textarea name="summaryEn" rows="3" maxlength="500"></textarea></label><label>中文摘要<textarea name="summaryZh" rows="3" maxlength="500"></textarea></label>
+              <label class="field-wide">英文正文<textarea name="bodyEn" rows="8" maxlength="12000"></textarea></label><label class="field-wide">中文正文<textarea name="bodyZh" rows="8" maxlength="12000"></textarea></label>
+              <label>发布时间<input type="date" name="publishedAt"></label><label>文章状态<select name="published"><option value="true">发布</option><option value="false">草稿</option></select></label>
+              <label>封面图片路径<input name="image" placeholder="可选"></label><label>上传封面<input type="file" accept="image/png,image/jpeg,image/webp" data-upload-one="news" data-fill="image"></label>
+            </div><div class="form-actions"><button class="button button-primary" type="submit">保存新闻</button><button class="button button-danger" type="button" data-news-delete hidden>删除新闻</button></div></form></div>
+          </section>
+
+          <section class="panel" data-panel="contact">
+            <div class="panel-heading"><div><p class="eyebrow">CONTACT DETAILS</p><h1>联系方式</h1><p>保存后更新官网页眉、页脚、联系页面、WhatsApp 入口和结构化企业信息。</p></div></div>
+            <form class="editor-card contact-form" data-contact-form><div class="field-grid">
+              <label>英文品牌名<input name="brandEn" maxlength="100" required></label><label>中文品牌名<input name="brandZh" maxlength="100" required></label>
+              <label>英文公司名<input name="companyNameEn" maxlength="220"></label><label>中文公司名<input name="companyNameZh" maxlength="220"></label>
+              <label>联系邮箱<input name="email" type="email" maxlength="220" required></label><label>WhatsApp 国际号码<input name="whatsappNumber" maxlength="30" placeholder="8613800000000"></label>
+              <label>WhatsApp 展示号码<input name="whatsappDisplay" maxlength="40"></label><label>英文品牌标语<input name="taglineEn" maxlength="180"></label>
+              <label class="field-wide">中文品牌标语<input name="taglineZh" maxlength="180"></label>
+            </div><div class="form-actions"><button class="button button-primary" type="submit">保存联系方式</button></div></form>
+          </section>
+
+          <section class="panel" data-panel="inquiries">
+            <div class="panel-heading"><div><p class="eyebrow">CUSTOMER ENQUIRIES</p><h1>表单询盘</h1><p>网站表单提交后会保存在管理后台。询盘内容不会显示在公开页面。</p></div><button class="button button-quiet" type="button" data-inquiry-refresh>刷新</button></div>
+            <div class="inquiry-table-wrap"><table class="inquiry-table"><thead><tr><th>提交时间</th><th>联系人</th><th>产品</th><th>联系方式</th><th>语言</th><th>状态</th><th>详情</th></tr></thead><tbody data-inquiry-list></tbody></table></div>
+            <div class="inquiry-detail" data-inquiry-detail hidden></div>
+          </section>
+        </section>
+      </div>
+    </section>
+    <div class="toast" data-toast role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>

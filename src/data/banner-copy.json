@@ -1,0 +1,121 @@
+{
+  "en": {
+    "bannerCarouselLabel": "Runledo Foods featured products",
+    "bannerSlideLabels": [
+      "Rice vermicelli banner",
+      "Ramen banner",
+      "Vegetable sushi and seaweed banner"
+    ],
+    "bannerImageAlt": [
+      "A bowl of rice vermicelli with mushrooms and greens",
+      "A steaming bowl of ramen with nori and scallions",
+      "Vegetable maki rolls with cucumber, avocado, carrot and roasted seaweed"
+    ],
+    "bannerPrevious": "Previous banner",
+    "bannerNext": "Next banner",
+    "bannerPause": "Pause automatic slide rotation",
+    "bannerPlay": "Resume automatic slide rotation"
+  },
+  "zh": {
+    "bannerCarouselLabel": "润乐多精选产品轮播",
+    "bannerSlideLabels": [
+      "米粉主题横幅",
+      "拉面主题横幅",
+      "蔬菜寿司与海苔主题横幅"
+    ],
+    "bannerImageAlt": [
+      "搭配香菇和蔬菜的一碗米粉",
+      "搭配海苔和葱花的热气拉面",
+      "包裹海苔的蔬菜寿司卷，馅料包含黄瓜、牛油果和胡萝卜"
+    ],
+    "bannerPrevious": "上一张横幅",
+    "bannerNext": "下一张横幅",
+    "bannerPause": "暂停自动轮播",
+    "bannerPlay": "继续自动轮播"
+  },
+  "ru": {
+    "bannerCarouselLabel": "Популярные продукты Runledo",
+    "bannerSlideLabels": [
+      "Баннер с рисовой лапшой",
+      "Баннер с раменом",
+      "Баннер с овощными роллами и нори"
+    ],
+    "bannerImageAlt": [
+      "Рисовая лапша с грибами и овощами",
+      "Горячий рамен с нори и зеленым луком",
+      "Овощные роллы в нори с огурцом, авокадо и морковью"
+    ],
+    "bannerPrevious": "Предыдущий баннер",
+    "bannerNext": "Следующий баннер",
+    "bannerPause": "Приостановить автопрокрутку",
+    "bannerPlay": "Продолжить автопрокрутку"
+  },
+  "ar": {
+    "bannerCarouselLabel": "منتجات Runledo المميزة",
+    "bannerSlideLabels": [
+      "بانر شعيرية الأرز",
+      "بانر الرامن",
+      "بانر لفائف الخضروات والنوري"
+    ],
+    "bannerImageAlt": [
+      "وعاء من شعيرية الأرز مع الفطر والخضروات",
+      "رامن ساخن مع نوري والبصل الأخضر",
+      "لفائف ماكي نباتية بالخيار والأفوكادو والجزر ملفوفة بالنوري المحمص"
+    ],
+    "bannerPrevious": "البانر السابق",
+    "bannerNext": "البانر التالي",
+    "bannerPause": "إيقاف التبديل التلقائي مؤقتاً",
+    "bannerPlay": "استئناف التبديل التلقائي"
+  },
+  "es": {
+    "bannerCarouselLabel": "Productos destacados de Runledo",
+    "bannerSlideLabels": [
+      "Banner de fideos de arroz",
+      "Banner de ramen",
+      "Banner de sushi vegetal y alga nori"
+    ],
+    "bannerImageAlt": [
+      "Un cuenco de fideos de arroz con setas y verduras",
+      "Un cuenco de ramen caliente con nori y cebolleta",
+      "Rollos maki vegetales de pepino, aguacate y zanahoria envueltos en nori tostado"
+    ],
+    "bannerPrevious": "Banner anterior",
+    "bannerNext": "Banner siguiente",
+    "bannerPause": "Pausar la rotación automática",
+    "bannerPlay": "Reanudar la rotación automática"
+  },
+  "fr": {
+    "bannerCarouselLabel": "Produits phares de Runledo",
+    "bannerSlideLabels": [
+      "Bannière nouilles de riz",
+      "Bannière ramen",
+      "Bannière de maki végétarien et algue nori"
+    ],
+    "bannerImageAlt": [
+      "Un bol de vermicelles de riz aux champignons et légumes",
+      "Un bol de ramen fumant avec du nori et des oignons verts",
+      "Rouleaux de maki végétariens au concombre, à l’avocat et à la carotte, enveloppés de nori grillé"
+    ],
+    "bannerPrevious": "Bannière précédente",
+    "bannerNext": "Bannière suivante",
+    "bannerPause": "Mettre le défilement automatique en pause",
+    "bannerPlay": "Reprendre le défilement automatique"
+  },
+  "de": {
+    "bannerCarouselLabel": "Runledo Produkthighlights",
+    "bannerSlideLabels": [
+      "Banner mit Reisnudeln",
+      "Ramen-Banner",
+      "Banner mit Gemüse-Maki und Nori"
+    ],
+    "bannerImageAlt": [
+      "Eine Schale Reisnudeln mit Pilzen und Gemüse",
+      "Eine dampfende Ramenschale mit Nori und Frühlingszwiebeln",
+      "Gemüse-Maki mit Gurke, Avocado und Karotte in geröstetem Nori"
+    ],
+    "bannerPrevious": "Vorheriges Banner",
+    "bannerNext": "Nächstes Banner",
+    "bannerPause": "Automatischen Wechsel pausieren",
+    "bannerPlay": "Automatischen Wechsel fortsetzen"
+  }
+}

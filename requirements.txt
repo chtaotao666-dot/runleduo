@@ -1,0 +1,4 @@
+requests>=2.31,<3
+urllib3>=1.26.18,<2
+python-dotenv>=1.0.1,<2
+Pillow>=10,<12

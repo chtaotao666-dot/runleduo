@@ -1,0 +1,23 @@
+dist/
+/output/
+.DS_Store
+.env
+.env.*
+!.env.example
+.tokens.json
+logs/
+/data/raw/
+/data/admin/
+/data/processed/
+__pycache__/
+*.py[cod]
+.venv/
+
+# Cloudflare local files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.prod.secrets*
+!.prod.secrets.example
+.cloudflare/
+node_modules/
