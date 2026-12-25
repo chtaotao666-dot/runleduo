@@ -72,13 +72,15 @@ SITE_URL=https://你的正式域名 npm run build
 
 ## 官网管理后台
 
-正式站后台位于 `/admin/`，可维护商品、首页轮播 Banner、摄影作品、新闻和联系方式，并查看、标记询盘状态。内容写入 Cloudflare D1，图片写入 R2；图片支持 PNG、JPG、WebP，单张最大 7 MB。自动发布配置见下方 Cloudflare 部署说明。
+正式站后台位于 `/admin/`，可维护商品、首页轮播 Banner、摄影作品、新闻和联系方式，并查看、标记询盘状态。内容写入 Cloudflare D1，图片写入 Workers KV；图片支持 PNG、JPG、WebP，单张最大 7 MB。自动发布配置见下方 Cloudflare 部署说明。
 
-本地 Cloudflare Worker 预览使用 `npm run dev`，包含本地模拟的 D1、R2 和 Worker API。旧的文件式 Node 管理服务 `npm run serve` 仅适用于本机维护；其本地修改不会同步到 Cloudflare D1。部署后请使用 Cloudflare 站点 `/admin/` 管理正式数据。
+本地 Cloudflare Worker 预览使用 `npm run dev`，包含本地模拟的 D1、KV 和 Worker API。旧的文件式 Node 管理服务 `npm run serve` 仅适用于本机维护；其本地修改不会同步到 Cloudflare D1。部署后请使用 Cloudflare 站点 `/admin/` 管理正式数据。
 
 ## Cloudflare 部署说明
 
-新站使用 Cloudflare Worker + Workers Static Assets，后台 API 和前台询盘由 Worker 处理，CMS 与询盘保存在 D1，上传图片保存在 R2。旧域名和旧站不在此项目的 Cloudflare 配置中，部署本项目不会修改旧站。
+新站使用 Cloudflare Worker + Workers Static Assets，后台 API 和前台询盘由 Worker 处理，CMS 与询盘保存在 D1，上传图片保存在 Workers KV。旧域名和旧站不在此项目的 Cloudflare 配置中，部署本项目不会修改旧站。
+
+图片存储使用 Workers Free 计划的 KV 免费额度：账号总计 1 GB，每天最多 1,000 次写入和 100,000 次读取，单个文件最大 25 MiB。后台限制每张图片 7 MB。KV 跨地区同步不是即时的；新上传的图片在传播完成前，个别地区可能短暂返回未找到。超出免费计划额度时 KV 操作会失败，不会自动切换到付费计划。额度说明见 [Workers KV limits](https://developers.cloudflare.com/kv/platform/limits/) 和 [Workers KV pricing](https://developers.cloudflare.com/kv/platform/pricing/)。
 
 为了让 Google 持续抓取带完整内容的多语言、产品和新闻静态页面，后台保存时会先写入 D1，再调用 Workers Builds Deploy Hook 重建并发布静态页面。Cloudflare 必须连接一个 Git 仓库才能创建 Deploy Hook；没有连接仓库或未设置 Hook 时，内容仍会保存，但公开页面不会自动同步，后台会提示这一状态。
 
@@ -89,13 +91,13 @@ SITE_URL=https://你的正式域名 npm run build
 
 ### 首次部署
 
-1. 在 Cloudflare Dashboard 启用 R2（该账号目前尚未开通 R2）。然后将 `.prod.secrets.example` 复制为 `.prod.secrets`，设置后台密码，并为 `SESSION_SECRET`、`CMS_EXPORT_SECRET` 填入不同的随机长字符串。该文件已被 Git 忽略。
-2. 使用 Cloudflare 账号登录 `cf` CLI，然后从本项目目录运行 `npm run deploy:init`。该命令用 `.prod.secrets` 首次部署 Worker，并由配置自动创建缺少的 R2 资源。D1 数据库 `runledo-content` 已创建并应用初始迁移。首次构建会将本地 CMS 数据作为隐藏的初始化种子；Worker 首次读取后台数据时将其写入 D1。
+1. 将 `.prod.secrets.example` 复制为 `.prod.secrets`，设置后台密码，并为 `SESSION_SECRET`、`CMS_EXPORT_SECRET` 填入不同的随机长字符串。该文件已被 Git 忽略。
+2. 使用 Cloudflare 账号登录 `cf` CLI，然后从本项目目录运行 `npm run deploy:init`。该命令用 `.prod.secrets` 首次部署 Worker。D1 数据库 `runledo-content` 已创建并应用初始迁移，KV namespace `runledo-uploads` 已创建。首次构建会将本地 CMS 数据作为隐藏的初始化种子；Worker 首次读取后台数据时将其写入 D1。
 3. 在 Worker 的 **Settings → Variables and Secrets** 设置运行时 Secret：
 
    首次部署已通过 `.prod.secrets` 上传 `ADMIN_PASSWORD`、`SESSION_SECRET` 和 `CMS_EXPORT_SECRET`；此处可检查设置是否存在。
 
-   后台账号默认为 `admin`。D1 和 R2 绑定名由 `cloudflare.config.ts` 配置为 `CMS_DB` / `runledo-content` 和 `UPLOADS` / `runledo-uploads`。
+   后台账号默认为 `admin`。D1 与 KV 绑定名由 `cloudflare.config.ts` 配置为 `CMS_DB` / `runledo-content` 和 `UPLOADS` / `runledo-uploads`。
 
 4. 在 Workers Builds 的 **Settings → Build** 设置：
 
@@ -110,7 +112,7 @@ SITE_URL=https://你的正式域名 npm run build
 6. 将 `sushiingredients.com` 绑定到新 Worker。若域名尚未加入 Cloudflare，先添加新域名 Zone，并只更新这个域名在注册商的 Nameserver；不要更改旧域名的 DNS。需要 `www` 域名时再添加对应 DNS / Worker 绑定。
 7. 在 `sushiingredients.com` 的 DNS 中添加 Search Console TXT 记录：`google-site-verification=TLpeYH3CHJ4gm1msTrvXf51ovKZ2z6L3pEurtRFdYRs`。验证后在 Search Console 提交 `https://sushiingredients.com/sitemap.xml`。
 
-Cloudflare 资源说明：[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)、[Deploy Hooks](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/)、[D1](https://developers.cloudflare.com/d1/)、[R2](https://developers.cloudflare.com/r2/) 和 [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)。
+Cloudflare 资源说明：[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/)、[Deploy Hooks](https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/)、[D1](https://developers.cloudflare.com/d1/)、[Workers KV](https://developers.cloudflare.com/kv/) 和 [Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/)。
 
 ## 输出文件
 

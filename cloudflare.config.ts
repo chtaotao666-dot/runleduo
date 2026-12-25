@@ -13,7 +13,7 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       CMS_DB: bindings.d1({ name: "runledo-content" }),
-      UPLOADS: bindings.r2({ name: "runledo-uploads" }),
+      UPLOADS: bindings.kv({ id: "c303a91b20824db882bd34ad7b792737" }),
       ADMIN_PASSWORD: bindings.secret(),
       SESSION_SECRET: bindings.secret(),
       CMS_EXPORT_SECRET: bindings.secret()

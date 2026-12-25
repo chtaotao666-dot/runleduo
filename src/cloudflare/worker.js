@@ -426,9 +426,8 @@ async function handleUpload(request, env) {
   const purpose = ['products', 'banners', 'photography', 'news'].includes(payload.purpose) ? payload.purpose : 'products';
   const filename = `${crypto.randomUUID()}.${detected[1]}`;
   const key = `uploads/${purpose}/${filename}`;
-  await env.UPLOADS.put(key, bytes, {
-    httpMetadata: { contentType: detected[0], cacheControl: 'public, max-age=31536000, immutable' }
-  });
+  const storedBytes = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength);
+  await env.UPLOADS.put(key, storedBytes);
   return json(201, { image: `/assets/${key}`, mimeType: detected[0] });
 }
 
@@ -436,16 +435,20 @@ async function serveUpload(request, env, pathname) {
   if (!['GET', 'HEAD'].includes(request.method)) return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } });
   const match = pathname.match(/^\/assets\/uploads\/(products|banners|photography|news)\/([A-Za-z0-9_-]+\.(?:png|jpg|webp))$/i);
   if (!match) return new Response('Not Found', { status: 404 });
-  const object = await env.UPLOADS.get(`uploads/${match[1]}/${match[2]}`);
-  if (!object) return new Response('Not Found', { status: 404 });
+  const bytes = await env.UPLOADS.get(`uploads/${match[1]}/${match[2]}`, { type: 'arrayBuffer', cacheTtl: 30 });
+  if (!bytes) return new Response('Not Found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  const extension = match[2].slice(match[2].lastIndexOf('.') + 1).toLowerCase();
+  const contentType = extension === 'png' ? 'image/png' : extension === 'jpg' ? 'image/jpeg' : 'image/webp';
+  const etag = `"${match[2]}"`;
   const headers = new Headers({
-    'Content-Type': object.httpMetadata?.contentType || 'application/octet-stream',
-    'Cache-Control': object.httpMetadata?.cacheControl || 'public, max-age=31536000, immutable',
+    'Content-Type': contentType,
+    'Cache-Control': 'public, max-age=31536000, immutable',
     'X-Content-Type-Options': 'nosniff',
-    'ETag': object.httpEtag
+    'Content-Length': String(bytes.byteLength),
+    'ETag': etag
   });
-  if (request.headers.get('if-none-match') === object.httpEtag) return new Response(null, { status: 304, headers });
-  return new Response(request.method === 'HEAD' ? null : object.body, { status: 200, headers });
+  if (request.headers.get('if-none-match') === etag) return new Response(null, { status: 304, headers });
+  return new Response(request.method === 'HEAD' ? null : bytes, { status: 200, headers });
 }
 
 function safeInquiry(payload) {
